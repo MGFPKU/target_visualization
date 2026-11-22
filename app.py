@@ -25,7 +25,16 @@ app_ui = ui.page_fluid(
          {"class": "col-12 col-xl-6"},
          output_widget("category_plot"),
       ),
-   )
+   ),
+   ui.tags.footer(
+      ui.tags.a(
+         "京ICP备2026080251号",
+         href="https://beian.miit.gov.cn/",
+         target="_blank",
+         style="text-decoration: none; color: #888;",
+      ),
+      style="text-align: center; padding: 12px 0; font-size: 0.85em;",
+   ),
 )
 
 
