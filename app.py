@@ -121,6 +121,6 @@ def server(input, output, session):
          plot_bgcolor="white",
          paper_bgcolor="white"
       )
-      return _plotly_html(apply_plot_interaction_defaults(fig), "640px")
+      return _plotly_html(apply_plot_interaction_defaults(fig), "530px")
 
 app = App(app_ui, server, debug=False)
