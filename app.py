@@ -1,6 +1,7 @@
 import os
-from shiny import App, ui, reactive
-from shinywidgets import output_widget, render_widget
+from pathlib import Path
+
+from shiny import App, ui, reactive, render
 
 import polars as pl
 
@@ -14,16 +15,30 @@ def apply_plot_interaction_defaults(fig):
    fig.update_layout(modebar_remove=['select2d', 'lasso2d'])
    return fig
 
+
+def _plotly_html(fig, height):
+   return ui.HTML(
+      fig.to_html(
+         full_html=False,
+         include_plotlyjs=False,
+         default_width="100%",
+         default_height=height,
+         config={"displaylogo": False, "responsive": True},
+      )
+   )
+
+
 # compile ui
 app_ui = ui.page_fluid(
+   ui.include_js(Path(__file__).parent / "www" / "plotly.min.js"),
    ui.row(
       ui.tags.div(
          {"class": "col-12 col-xl-6"},
-         output_widget("time_plot"),
+         ui.output_ui("time_plot"),
       ),
       ui.tags.div(
          {"class": "col-12 col-xl-6"},
-         output_widget("category_plot"),
+         ui.output_ui("category_plot"),
       ),
    ),
    ui.tags.footer(
@@ -58,7 +73,7 @@ def server(input, output, session):
        """Load the language-appropriate dataset (cached per language)."""
        return get_data(lang())
 
-   @render_widget # pyrefly: ignore
+   @render.ui
    def time_plot():
       set_language(lang())
       data = df()
@@ -82,9 +97,9 @@ def server(input, output, session):
          plot_bgcolor="white",
          paper_bgcolor="white"
       )
-      return apply_plot_interaction_defaults(fig)
+      return _plotly_html(apply_plot_interaction_defaults(fig), "460px")
 
-   @render_widget # pyrefly: ignore
+   @render.ui
    def category_plot():
       set_language(lang())
       data = df()
@@ -106,6 +121,6 @@ def server(input, output, session):
          plot_bgcolor="white",
          paper_bgcolor="white"
       )
-      return apply_plot_interaction_defaults(fig)
+      return _plotly_html(apply_plot_interaction_defaults(fig), "640px")
 
 app = App(app_ui, server, debug=False)
